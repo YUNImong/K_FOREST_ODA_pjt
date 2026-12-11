@@ -1,0 +1,642 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRS vs 산림청 데이터 비교 분석 — K-Forest ODA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C62828',
+        'success': '#006C52',
+        'warning': '#B26A1B',
+        'light-primary': '#003070',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0A4698',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#006C52',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#97F1CF',
+        'light-on-secondary-container': '#003829',
+        'light-tertiary': '#6D0008',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#DFE2F0',
+        'light-on-surface-variant': '#434751',
+        'light-outline': '#737783',
+        'light-outline-variant': '#C3C6D3',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#AEC6FF',
+        'dark-primary': '#AEC6FF',
+        'dark-on-primary': '#002E6B',
+        'dark-primary-container': '#0A4698',
+        'dark-on-primary-container': '#99B8FF',
+        'dark-secondary': '#7ED7B6',
+        'dark-on-secondary': '#003829',
+        'dark-secondary-container': '#007156',
+        'dark-on-secondary-container': '#98F2CF',
+        'dark-tertiary': '#FFB4AC',
+        'dark-on-tertiary': '#690007',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434751',
+        'dark-on-surface-variant': '#C3C6D3',
+        'dark-outline': '#8D909D',
+        'dark-outline-variant': '#434751',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2C5CAF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Gowun Batang"', 'sans-serif'],
+        'headline': ['"Gowun Batang"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Global App Header (odakorea.go.kr Portal Style) -->
+    <header class="sticky top-0 z-30 bg-light-primary text-light-on-primary border-b border-light-primary-container">
+      <div class="max-w-[1440px] mx-auto px-8 h-16 flex items-center justify-between gap-6">
+        <!-- Brand Mark -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest text-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forest</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-primary leading-tight">K-Forest ODA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-inverse-primary">산림 ODA 통계 워크스페이스</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="주 메뉴" class="flex items-end gap-1 h-full pt-2.5">
+          <a href="../country-map-explorer/RecipientMapExplorer.html" class="h-full inline-flex items-center px-4 rounded-t-md text-light-inverse-primary hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">수원국·대륙 탐색</span>
+          </a>
+          <a href="../country-yearly-trends/CountryYearlyTrends.html" class="h-full inline-flex items-center px-4 rounded-t-md text-light-inverse-primary hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">연도별·마커 추이</span>
+          </a>
+          <a href="#" aria-current="page" class="h-full inline-flex items-center px-5 rounded-t-md bg-light-surface text-light-primary font-label text-label-lg whitespace-nowrap">
+            <span data-design-text-token="label-lg">CRS vs 산림청 비교</span>
+          </a>
+          <a href="../project-detail/ProjectDetail.html" class="h-full inline-flex items-center px-4 rounded-t-md text-light-inverse-primary hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">사업 목록 조회</span>
+          </a>
+        </nav>
+
+        <!-- Global Practitioner Actions -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="showToast(&#39;CRS vs 산림청 대조 CSV 파일을 준비했습니다.&#39;)" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px] text-light-on-secondary" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">CSV 내보내기</span>
+          </button>
+
+          <button type="button" onclick="copyComparisonSummary()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span data-design-text-token="label-lg">보고서 요약 복사</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-8 pt-8 pb-24 flex flex-col gap-6">
+
+      <!-- Page Header & Filter Bar -->
+      <section class="flex flex-col gap-5">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              OECD CRS vs 산림청 사업목록 교차 비교 분석
+            </h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+              OECD CRS(2006–2024)와 산림청 목록(2010–2025) 간 연도·수원국·미배분 비중 격차를 대조합니다.
+            </p>
+          </div>
+
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant tabular-nums">
+            공통 비교 구간: 2010–2024 (15개년)
+          </span>
+        </div>
+
+        <!-- Comparison View Filter Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="비교 항목 필터">
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="ALL" aria-pressed="true" type="button" onclick="filterComparison(&#39;ALL&#39;, this)" class="cmp-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">전체 항목</span>
+            </button>
+
+            <!-- COMPONENT: chip-filter-unselected -->
+            <button data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" data-filter="UNALLOC" aria-pressed="false" type="button" onclick="filterComparison(&#39;UNALLOC&#39;, this)" class="cmp-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">미배분·다자 항목만</span>
+            </button>
+
+            <button data-component-id="chip-filter-unselected" data-component-type="chip" data-component-variant="filter" data-filter="COUNTRY" aria-pressed="false" type="button" onclick="filterComparison(&#39;COUNTRY&#39;, this)" class="cmp-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">개별 수원국만</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-light-primary inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">산림청 사업목록</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-accent inline-block"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">OECD CRS 전체</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Column Comparison KPI Strip -->
+      <section aria-label="데이터셋 비교 요약 지표" class="grid grid-cols-4 gap-6 items-stretch">
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">산림청 사업목록 합계</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">inventory_2</span>
+          </header>
+          <div class="flex items-baseline gap-2">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-on-surface tabular-nums">$180.87M</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">285건</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+            <div class="h-full bg-light-primary rounded-full" style="width: 74.9%"></div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2010–2025년 · 27개 분류</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">OECD CRS 전체 합계</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">public</span>
+          </header>
+          <div class="flex items-baseline gap-2">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-secondary tabular-nums">$241.54M</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">403건</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+            <div class="h-full bg-accent rounded-full" style="width: 100%"></div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2006–2024년 · 50개 분류</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">산림청 비중 (CRS 대비)</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">pie_chart</span>
+          </header>
+          <div class="flex items-baseline gap-2">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-primary tabular-nums">74.9%</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">-$60.67M</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden flex">
+            <div class="h-full bg-light-primary" style="width: 74.9%"></div>
+            <div class="h-full bg-accent" style="width: 25.1%"></div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">잔여 25.1% 타 부처·KOICA</p>
+        </article>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="h-full p-5 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col justify-between gap-2">
+          <header class="flex items-center justify-between gap-2">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">미배분·다자 비중 차이</h2>
+            <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">compare</span>
+          </header>
+          <div class="flex items-baseline gap-2">
+            <p data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-secondary tabular-nums">+23.9%p</p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">51.8% vs 27.9%</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <div class="w-full h-1 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: 51.8%"></div></div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: 27.9%"></div></div>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">산림청 다자·광역 비중 우위</p>
+        </article>
+      </section>
+
+      <!-- Asymmetric 12-Column Comparison Explorer -->
+      <section class="grid grid-cols-12 gap-6 items-start">
+
+        <!-- Left 8 Columns -->
+        <div class="col-span-8 flex flex-col gap-6">
+
+          <!-- 2010–2024 Grouped Bar Comparison Chart -->
+          <div class="p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">연도별 약정액 교차 추이 (2010–2024)</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+                  2022년($40.77M vs $41.10M) 역대 최고치 · 2021·2023년은 타 부처 사업 포함으로 CRS 우위
+                </p>
+              </div>
+            </div>
+
+            <div class="w-full rounded border border-light-outline-variant bg-light-surface-container-low p-4">
+              <svg id="grouped-svg" viewBox="0 0 760 250" class="w-full h-auto block" role="img" aria-label="2010년부터 2024년까지 OECD CRS와 산림청 연도별 약정액 비교 차트">
+                <!-- Populated by script -->
+              </svg>
+            </div>
+          </div>
+
+          <!-- Country & Unallocated Comparison Table -->
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col">
+            <div class="px-6 py-4 border-b border-light-outline-variant flex items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">수원국·미배분 기준 데이터셋 대조표</h2>
+                <p id="cmp-table-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">주요 항목별 규모 비교 및 격차 요인</p>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">USD M</span>
+            </div>
+
+            <!-- COMPONENT: table-interactive -->
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full overflow-x-auto">
+              <table class="w-full border-collapse text-left">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-5 py-3 font-label text-label-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-sm">수원국·분류</span>
+                    </th>
+                    <th scope="col" class="px-3 py-3 font-label text-label-sm text-light-primary text-right">
+                      <span data-design-text-token="label-sm">산림청 ($M)</span>
+                    </th>
+                    <th scope="col" class="px-3 py-3 font-label text-label-sm text-light-secondary text-right">
+                      <span data-design-text-token="label-sm">OECD CRS ($M)</span>
+                    </th>
+                    <th scope="col" class="px-3 py-3 font-label text-label-sm text-light-on-surface-variant text-right">
+                      <span data-design-text-token="label-sm">차이 (KFS-CRS)</span>
+                    </th>
+                    <th scope="col" class="px-5 py-3 font-label text-label-sm text-light-on-surface-variant">
+                      <span data-design-text-token="label-sm">격차 주요 배경</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="cmp-tbody" class="divide-y divide-light-outline-variant">
+                  <!-- Populated by script -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 4 Columns: Interpretation Guide & Rio Marker Comparison -->
+        <aside class="col-span-4 flex flex-col gap-6 sticky top-24">
+
+          <!-- Interpretation Guide Card -->
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-4">
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">보고서 작성 시 유의사항</span>
+                <h2 data-design-text-token="headline-md" class="font-body text-headline-md text-light-on-surface">두 자료 간 수치 차이 원인</h2>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">menu_book</span>
+            </header>
+
+            <div class="flex flex-col gap-2.5 py-3 border-y border-light-outline-variant">
+              <div class="flex items-center gap-3 p-2.5 rounded bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">date_range</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">수집 기간 차이</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">CRS 06–24 vs 산림청 10–25</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px] text-light-secondary shrink-0" aria-hidden="true">account_tree</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">소관 기관 범위</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">CRS는 KOICA·타 부처 포함</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-2.5 rounded bg-light-surface-container-low">
+                <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">public</span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">미배분·다자 분류</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">산림청 51.8% vs CRS 27.9%</span>
+                </div>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-end">
+              <button type="button" onclick="copyComparisonSummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-sm">해석 주석 복사</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Rio Marker Principal Objective Comparison -->
+          <div class="p-6 rounded border border-light-outline-variant bg-light-surface-container-lowest flex flex-col gap-4">
+            <div>
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">리오마커 주목표(1차) 비중 비교</h2>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">약정액 기준 주요(1차) 목적 비중(%)</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">사막화 방지</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">40.1% vs 54.0%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: 40.1%"></div></div>
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: 54.0%"></div></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">기후변화 완화</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">15.1% vs 23.7%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: 15.1%"></div></div>
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: 23.7%"></div></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">기후변화 적응</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">9.4% vs 21.5%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: 9.4%"></div></div>
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: 21.5%"></div></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">생물다양성</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">8.6% vs 9.5%</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: 8.6%"></div></div>
+                  <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: 9.5%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+
+    </main>
+
+    <!-- Status Toast -->
+    <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-6 right-8 z-50 px-4 py-2.5 rounded bg-light-inverse-surface text-light-inverse-on-surface font-body text-body-sm border border-light-outline">
+      <span id="toast-msg" data-design-text-token="body-sm"></span>
+    </div>
+
+  </div>
+
+  <script>
+    const yearlySeries = [
+      { y: '10', kfs: 1.64, crs: 8.84 },
+      { y: '11', kfs: 5.26, crs: 3.74 },
+      { y: '12', kfs: 5.21, crs: 6.20 },
+      { y: '13', kfs: 8.96, crs: 13.86 },
+      { y: '14', kfs: 10.04, crs: 10.26 },
+      { y: '15', kfs: 9.63, crs: 7.63 },
+      { y: '16', kfs: 11.08, crs: 5.06 },
+      { y: '17', kfs: 12.31, crs: 13.14 },
+      { y: '18', kfs: 11.79, crs: 10.99 },
+      { y: '19', kfs: 11.03, crs: 11.19 },
+      { y: '20', kfs: 3.82, crs: 4.07 },
+      { y: '21', kfs: 7.59, crs: 28.87 },
+      { y: '22', kfs: 40.77, crs: 41.10 },
+      { y: '23', kfs: 10.65, crs: 22.82 },
+      { y: '24', kfs: 18.38, crs: 27.61 }
+    ];
+
+    const comparisonRows = [
+      { name: '그외·다수국가 (미배분)', type: 'UNALLOC', kfs: 62.31, crs: 43.96, reason: '다자기구·글로벌 기금 분류 차이' },
+      { name: '아시아 지역 (미배분)', type: 'UNALLOC', kfs: 31.32, crs: 23.49, reason: 'AFoCO 등 아시아 광역 협력 사업' },
+      { name: '몽골', type: 'COUNTRY', kfs: 22.88, crs: 36.66, reason: '2006–09년·타 기관 조림사업 포함' },
+      { name: '인도네시아', type: 'COUNTRY', kfs: 18.97, crs: 36.51, reason: 'REDD+·타 부처 기후협력 포함' },
+      { name: '에티오피아', type: 'COUNTRY', kfs: 1.26, crs: 13.77, reason: 'KOICA 중심 아프리카 산림복원' },
+      { name: '중국', type: 'COUNTRY', kfs: 3.44, crs: 9.34, reason: '2006–09년 초기 황사방지 사업' },
+      { name: '캄보디아', type: 'COUNTRY', kfs: 5.24, crs: 9.23, reason: '메콩권 타 부처 공여사업 합산' },
+      { name: '타지키스탄', type: 'COUNTRY', kfs: 5.38, crs: 5.28, reason: '2023년 약정 CRS 등재 · 불변가격 차이' }
+    ];
+
+    function renderGroupedChart() {
+      const svg = document.getElementById('grouped-svg');
+      const maxVal = 45;
+      const chartH = 175;
+      const baseY = 205;
+      const startX = 52;
+      const stepX = 46;
+
+      let html = '';
+      [0, 15, 30, 45].forEach(val => {
+        const y = baseY - (val / maxVal) * chartH;
+        html += `<line x1="42" y1="${y}" x2="742" y2="${y}" stroke="#DCE4F0" stroke-width="1" stroke-dasharray="${val === 0 ? 'none' : '3 3'}" />`;
+        html += `<text x="36" y="${y + 4}" text-anchor="end" fill="#434751" font-size="10" font-family="IBM Plex Mono, monospace">$${val}M</text>`;
+      });
+
+      yearlySeries.forEach((pt, idx) => {
+        const x = startX + idx * stepX;
+        const hKfs = Math.max((pt.kfs / maxVal) * chartH, 2);
+        const hCrs = Math.max((pt.crs / maxVal) * chartH, 2);
+
+        html += `<rect x="${x}" y="${baseY - hKfs}" width="14" height="${hKfs}" rx="2" fill="#003070" />`;
+        html += `<rect x="${x + 16}" y="${baseY - hCrs}" width="14" height="${hCrs}" rx="2" fill="#C62828" />`;
+        html += `<text x="${x + 15}" y="${baseY + 18}" text-anchor="middle" fill="#434751" font-size="10" font-family="IBM Plex Mono, monospace">'${pt.y}</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function filterComparison(type, el) {
+      document.querySelectorAll('.cmp-chip').forEach(btn => {
+        const active = btn.dataset.filter === type;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'cmp-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change'
+          : 'cmp-chip inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change ease-state-change';
+      });
+      renderTable(type);
+    }
+
+    function getFlagSvg(name) {
+      const box = 'width="20" height="14" viewBox="0 0 24 16" class="rounded-sm border border-light-outline-variant shrink-0" aria-hidden="true"';
+      switch (name) {
+        case '몽골':
+          return `<svg ${box}><rect width="8" height="16" x="0" fill="#C4272F"/><rect width="8" height="16" x="8" fill="#015197"/><rect width="8" height="16" x="16" fill="#C4272F"/><circle cx="4" cy="8" r="2.2" fill="#F9CF02"/></svg>`;
+        case '인도네시아':
+          return `<svg ${box}><rect width="24" height="8" y="0" fill="#CE1126"/><rect width="24" height="8" y="8" fill="#FFFFFF"/></svg>`;
+        case '에티오피아':
+          return `<svg ${box}><rect width="24" height="5.3" y="0" fill="#078930"/><rect width="24" height="5.4" y="5.3" fill="#FCDD09"/><rect width="24" height="5.3" y="10.7" fill="#DA121A"/><circle cx="12" cy="8" r="2.8" fill="#0F47AF"/></svg>`;
+        case '중국':
+          return `<svg ${box}><rect width="24" height="16" fill="#DE2910"/><polygon points="5,3 5.8,5.2 8,5.2 6.2,6.5 6.9,8.7 5,7.4 3.1,8.7 3.8,6.5 2,5.2 4.2,5.2" fill="#FFDE00"/></svg>`;
+        case '캄보디아':
+          return `<svg ${box}><rect width="24" height="4" y="0" fill="#032EA1"/><rect width="24" height="8" y="4" fill="#E00025"/><rect width="24" height="4" y="12" fill="#032EA1"/><rect width="8" height="5" x="8" y="5.5" fill="#FFFFFF"/></svg>`;
+        case '타지키스탄':
+          return `<svg ${box}><rect width="24" height="5" y="0" fill="#CC0000"/><rect width="24" height="6" y="5" fill="#FFFFFF"/><rect width="24" height="5" y="11" fill="#006600"/><circle cx="12" cy="8" r="1.5" fill="#F8C300"/></svg>`;
+        default:
+          return `<svg ${box}><rect width="24" height="16" fill="#DCE4DF"/><circle cx="12" cy="8" r="4.5" fill="none" stroke="#134235" stroke-width="1.4"/><line x1="7.5" y1="8" x2="16.5" y2="8" stroke="#134235" stroke-width="1.1"/><line x1="12" y1="3.5" x2="12" y2="12.5" stroke="#134235" stroke-width="1.1"/></svg>`;
+      }
+    }
+
+    function renderTable(type) {
+      const tbody = document.getElementById('cmp-tbody');
+      const rows = type === 'ALL' ? comparisonRows : comparisonRows.filter(r => r.type === type);
+      const maxVal = Math.max(...rows.map(r => Math.max(r.kfs, r.crs)), 1);
+      tbody.innerHTML = rows.map(r => {
+        const diff = r.kfs - r.crs;
+        const sign = diff >= 0 ? '+' : '';
+        const diffColor = diff >= 0 ? 'text-light-primary' : 'text-light-secondary';
+        const kfsW = Math.max(Math.round((r.kfs / maxVal) * 100), 4);
+        const crsW = Math.max(Math.round((r.crs / maxVal) * 100), 4);
+        return `
+          <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <td class="px-5 py-3 font-body text-body-sm text-light-on-surface">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center gap-2">
+                  ${getFlagSvg(r.name)}
+                  <span data-design-text-token="body-sm">${r.name}</span>
+                </div>
+                <div class="flex flex-col gap-0.5 w-36">
+                  <div class="w-full h-1 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-light-primary rounded-full" style="width: ${kfsW}%"></div></div>
+                  <div class="w-full h-1 rounded-full bg-light-surface-container overflow-hidden"><div class="h-full bg-accent rounded-full" style="width: ${crsW}%"></div></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-3 py-3 font-mono text-mono-sm text-light-primary text-right tabular-nums">
+              <span data-design-text-token="mono-sm">$${r.kfs.toFixed(2)}M</span>
+            </td>
+            <td class="px-3 py-3 font-mono text-mono-sm text-light-secondary text-right tabular-nums">
+              <span data-design-text-token="mono-sm">$${r.crs.toFixed(2)}M</span>
+            </td>
+            <td class="px-3 py-3 font-mono text-mono-sm ${diffColor} text-right tabular-nums">
+              <span data-design-text-token="mono-sm">${sign}$${diff.toFixed(2)}M</span>
+            </td>
+            <td class="px-5 py-3 font-body text-body-sm text-light-on-surface-variant">
+              <span data-design-text-token="body-sm">${r.reason}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function copyComparisonSummary() {
+      showToast('산림청($180.87M) vs OECD CRS($241.54M) 교차 비교 요약을 복사했습니다.');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    renderGroupedChart();
+    renderTable('ALL');
+  </script>
+
+
+</body></html>
